@@ -19,6 +19,11 @@ import { probeLanguageServer } from './lsp-probe'
 
 async function verify(): Promise<void> {
   assert.equal(process.platform, 'linux', '镜像验收必须在 Linux 内执行')
+  assert.match(
+    readFileSync('/etc/os-release', 'utf8'),
+    /^VERSION_CODENAME=resolute$/m,
+    '底座必须是 Ubuntu 26.04 LTS',
+  )
   assert.notEqual(process.getuid!(), 0, '必须以运行时非 root 用户验证')
   assert.equal(Bun.which('devcontainer'), null, '验收应使用正式工具路径')
   if (Bun.which('sudo')) {
@@ -77,6 +82,7 @@ async function verify(): Promise<void> {
     versions[command] = (result.stdout + result.stderr).trim()
   }
   assert.match(versions.node!, /^v24\./)
+  assert.match(versions.tsc!, /^Version 7\./, '镜像的 tsc 应使用 TS 7，而非语言服务的 TS 6 SDK')
   assert.match(versions.javac!, /^javac 21\./)
   const goVersion = execFileSync('go', ['env', 'GOVERSION'], {
     encoding: 'utf8',
@@ -99,7 +105,7 @@ async function verify(): Promise<void> {
     ['-W', '-f=${Version}', 'linux-libc-dev'],
     { encoding: 'utf8', timeout: 5000 },
   ).trim()
-  execFileSync('dpkg', ['--compare-versions', versions['linux-libc-dev'], 'ge', '6.8.0-149.149'], {
+  execFileSync('dpkg', ['--compare-versions', versions['linux-libc-dev'], 'ge', '7.0.0-44.44'], {
     timeout: 5000,
   })
   execFileSync('gh', ['api', '--help'], { timeout: 15_000 })
@@ -315,7 +321,7 @@ async function verify(): Promise<void> {
       ['oxlint', ['-D', 'no-debugger', 'bad.js'], 1, 'no-debugger'],
       ['prettier', ['--check', 'bad.js'], 1, 'Code style issues'],
       ['stylelint', ['--config', 'stylelint.json', 'bad.css'], 2, 'color-no-invalid-hex'],
-      ['tsc', ['--noEmit', '--skipLibCheck', '--pretty', 'false', 'bad.ts'], 2, 'TS2322'],
+      ['tsc', ['--noEmit', '--skipLibCheck', '--pretty', 'false', 'bad.ts'], 1, 'TS2322'],
       ['ruff', ['check', '--isolated', 'bad.py'], 1, 'F401'],
       ['shellcheck', ['bad.sh'], 1, 'SC2086'],
       ['shfmt', ['-d', 'unformatted.sh'], 1, '+if true; then'],

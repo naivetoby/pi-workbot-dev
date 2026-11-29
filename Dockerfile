@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 ARG BASE_IMAGE=pi-workbot-dev-toolchain:local
-FROM oven/bun:1.4.4 AS bun
+FROM oven/bun:1.4.5 AS bun
 
 FROM ${BASE_IMAGE} AS downloads
 USER root
@@ -14,10 +14,10 @@ ADD --chmod=755 --checksum=sha256:be5098e8213219269c47fc0d916a66fa31ce0602ec9674
     https://github.com/artempyanykh/marksman/releases/download/2026-02-08/marksman-linux-x64 /opt/workbot-dev/bin/marksman
 ADD --chmod=755 --checksum=sha256:129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973 \
     https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_amd64 /opt/workbot-dev/bin/yq
-ADD --checksum=sha256:e3bafef96328d1a67de3a968bdfe1cc2ffd58cf6aba8b5e201356897ed06bb3d \
-    https://github.com/cli/cli/releases/download/v2.103.3/gh_2.103.3_linux_amd64.deb /packages/gh.deb
-ADD --checksum=sha256:caf19cb4a842da7dbe4ecf146929f44e037fc733ab3f11945a1a48798497ed51 \
-    https://gitlab.com/gitlab-org/cli/-/releases/v1.130.0/downloads/glab_1.130.0_linux_amd64.deb /packages/glab.deb
+ADD --checksum=sha256:d76d387b8fe7619b9b7bfdf40883fa2b38f6e80cf773a3f4b1fcd5e8070ab346 \
+    https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_linux_amd64.deb /packages/gh.deb
+ADD --checksum=sha256:0e957310c6cb5f324a82d335c46d58ffc165e00eacc66ca4eb338d061db93929 \
+    https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_linux_amd64.deb /packages/glab.deb
 RUN mkdir -p /opt/workbot-dev/jdtls \
     && tar --extract --gzip --no-same-owner -f /tmp/jdtls.tar.gz -C /opt/workbot-dev/jdtls \
     && gzip -dc /tmp/taplo.gz > /opt/workbot-dev/bin/taplo \
@@ -33,7 +33,7 @@ RUN --mount=type=bind,from=downloads,source=/packages,target=/tmp/packages \
     /tmp/packages/gh.deb /tmp/packages/glab.deb \
     bash ca-certificates curl git jq ripgrep fd-find \
     gettext-base openssh-client perl rsync tzdata zip unzip xz-utils \
-    file less procps lsof strace dnsutils netcat-openbsd \
+    file less procps lsof strace bind9-dnsutils netcat-openbsd \
     build-essential linux-libc-dev cmake pkg-config shellcheck clangd cppcheck \
     && rm -rf /var/lib/apt/lists/*
 
@@ -48,7 +48,7 @@ COPY --chmod=755 scripts/jdtls.sh /usr/local/bin/jdtls
 # CMake LS 尚未迁移 pygls 2 API，保留兼容版本
 RUN python3 -m venv /opt/workbot-dev/python-tools \
     && /opt/workbot-dev/python-tools/bin/pip install --no-cache-dir --only-binary=:all: \
-    ruff==0.17.4 cmake-language-server==0.1.11 pygls==1.3.1
+    ruff==0.17.6 cmake-language-server==0.1.11 pygls==1.3.1
 # Go 工具使用镜像工具链编译，统一更新内嵌标准库
 RUN --mount=type=cache,target=/tmp/gopath --mount=type=cache,target=/tmp/go-build \
     export GOBIN=/usr/local/bin GOPATH=/tmp/gopath GOCACHE=/tmp/go-build GOTOOLCHAIN=local \
@@ -62,7 +62,8 @@ RUN --mount=type=cache,target=/tmp/gopath --mount=type=cache,target=/tmp/go-buil
 WORKDIR /opt/workbot-dev
 COPY package.json bun.lock ./
 RUN --mount=type=cache,target=/tmp/bun-cache \
-    BUN_INSTALL_CACHE_DIR=/tmp/bun-cache bun install --frozen-lockfile --production --ignore-scripts
+    BUN_INSTALL_CACHE_DIR=/tmp/bun-cache bun install --frozen-lockfile --production --ignore-scripts \
+    && ln -s /opt/workbot-dev/node_modules/typescript-compiler/bin/tsc /opt/workbot-dev/bin/tsc
 ENV HOME=/home/vscode SHELL=/bin/bash
 ENV PATH="/opt/workbot-dev/bin:/opt/workbot-dev/node_modules/.bin:/opt/workbot-dev/python-tools/bin:${PATH}"
 

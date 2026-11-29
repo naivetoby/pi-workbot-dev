@@ -26,9 +26,9 @@ Dev Containers Base + 官方 Features
 
 ## 运行环境
 
-- 基于 Ubuntu 24.04，发布平台为 `linux/amd64`。
+- 基于 Ubuntu 26.04 LTS（Resolute Raccoon），发布平台为 `linux/amd64`。这是容器用户空间版本；运行时内核由 Docker 宿主机提供。
 - 默认用户为 `vscode`，HOME 为 `/home/vscode`，工作目录为 `/workspace`，默认 Shell 为 Bash。
-- Node.js、Python 和 TypeScript 分别使用 24、3.12 和 6.x 版本线。
+- Node.js、Python 分别使用 24、3.12 版本线。镜像的 `tsc` 和底座类型检查使用 TypeScript 7；TypeScript 与 Svelte 语言服务保留 TypeScript 6 SDK，避免依赖旧版 JS API 的插件失效。
 - Java 默认使用 JDK 21，JDT LS 使用独立的 JDK 25，Java 环境由 SDKMAN 管理。
 
 ## 验证

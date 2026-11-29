@@ -44,7 +44,7 @@ describe('镜像构建入口', () => {
     expect(result.stderr).toBe('')
     const calls = result.log.trim().split('\n')
     expect(calls[0]).toBe(
-      'docker <pull> <--platform> <linux/amd64> <mcr.microsoft.com/devcontainers/base:ubuntu24.04>',
+      'docker <pull> <--platform> <linux/amd64> <mcr.microsoft.com/devcontainers/base:ubuntu26.04>',
     )
     expect(calls[1]).toStartWith('docker <image> <inspect>')
     expect(calls[2]).toBe(
@@ -108,7 +108,7 @@ describe('环境边界', () => {
     })
     expect(config.features['ghcr.io/devcontainers/features/go:1'].installGoTools).toBe(false)
     expect(config.features['ghcr.io/devcontainers/features/rust:1']).toMatchObject({
-      version: '1.99.1',
+      version: '1.100.1',
       profile: 'minimal',
       components: 'rust-analyzer,rust-src,rustfmt,clippy',
     })

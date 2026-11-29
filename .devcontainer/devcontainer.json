@@ -1,6 +1,6 @@
 {
   "name": "Workbot shared toolchain",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu24.04",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu26.04",
   "remoteUser": "vscode",
   "features": {
     "ghcr.io/devcontainers/features/node:2": {
@@ -18,11 +18,11 @@
       "installMaven": true
     },
     "ghcr.io/devcontainers/features/go:1": {
-      "version": "1.27.3",
+      "version": "1.27.4",
       "installGoTools": false
     },
     "ghcr.io/devcontainers/features/rust:1": {
-      "version": "1.99.1",
+      "version": "1.100.1",
       "profile": "minimal",
       "components": "rust-analyzer,rust-src,rustfmt,clippy"
     }
