@@ -103,6 +103,7 @@ async function verify(): Promise<void> {
     timeout: 5000,
   })
   assert.match(lfsBuild, /^\s*dep\s+github\.com\/klauspost\/compress\s+v1\.20\.5\s+h1:/m)
+  assert.match(lfsBuild, /^\s*dep\s+golang\.org\/x\/net\s+v0\.63\.0\s+h1:/m)
   for (const command of ['git-lfs', 'shfmt'])
     assert(!existsSync(`/usr/bin/${command}`), `残留发行版旧二进制：${command}`)
   versions['linux-libc-dev'] = execFileSync(

@@ -49,14 +49,16 @@ COPY --chmod=755 scripts/jdtls.sh /usr/local/bin/jdtls
 RUN python3 -m venv /opt/workbot-dev/python-tools \
     && /opt/workbot-dev/python-tools/bin/pip install --no-cache-dir --only-binary=:all: \
     ruff==0.17.6 cmake-language-server==0.1.11 pygls==1.3.1
-# Git LFS 3.8.1 仍固定受 CVE-2026-116591 影响的压缩库，在独立构建模块中选择修复版本。
+# Git LFS 3.8.1 的 compress 和 x/net 分别受 CVE-2026-116591、CVE-2026-78663 影响。
 RUN --mount=type=cache,target=/tmp/gopath --mount=type=cache,target=/tmp/go-build --mount=type=tmpfs,target=/tmp/lfs-build \
     export GOBIN=/usr/local/bin GOPATH=/tmp/gopath GOCACHE=/tmp/go-build GOTOOLCHAIN=local \
     && go install golang.org/x/tools/gopls@v0.24.0 \
     && go install -trimpath mvdan.cc/sh/v3/cmd/shfmt@v3.14.1 \
     && cd /tmp/lfs-build \
     && go mod init workbot.invalid/git-lfs-build \
-    && go mod edit -require=github.com/git-lfs/git-lfs/v3@v3.8.1 -require=github.com/klauspost/compress@v1.20.5 \
+    && go mod edit -require=github.com/git-lfs/git-lfs/v3@v3.8.1 \
+        -require=github.com/klauspost/compress@v1.20.5 \
+        -require=golang.org/x/net@v0.63.0 \
     && go install -mod=mod -trimpath github.com/git-lfs/git-lfs/v3 \
     && install -Dm644 /tmp/gopath/pkg/mod/mvdan.cc/sh/v3@v3.14.1/LICENSE /usr/share/doc/shfmt/LICENSE \
     && install -Dm644 /tmp/gopath/pkg/mod/github.com/git-lfs/git-lfs/v3@v3.8.1/LICENSE.md /usr/share/doc/git-lfs/LICENSE.md \
