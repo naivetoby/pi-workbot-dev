@@ -1,0 +1,25 @@
+diff --git a/out/config.js b/out/config.js
+index 3f55659a5bf7171e10a1deacf6be325ea24d4e9a..f96ebb8d0cf4a8f34d519f92ef6b39cf81b6e31d 100644
+--- a/out/config.js
++++ b/out/config.js
+@@ -87,11 +87,16 @@ exports.ConfigSchema = zod_1.z.object({
+         .default([]),
+     // Controls the executable used for ShellCheck linting information. An empty string will disable linting.
+     shellcheckPath: zod_1.z.string().trim().default('shellcheck'),
+-    shfmt: exports.ShfmtConfigSchema.default({}),
++    shfmt: exports.ShfmtConfigSchema.prefault({}),
+ });
+-// Initialization options override only supplied settings, preserving environment defaults.
+-exports.InitializationOptionsSchema = exports.ConfigSchema.partial().extend({
+-    shfmt: exports.ShfmtConfigSchema.partial().optional(),
++// Each config field has an outer default. In Zod 4, partial() would still
++// apply it and overwrite settings inherited from the environment.
++function withoutDefaults(schema) {
++    return zod_1.z.object(Object.fromEntries(Object.entries(schema.shape)
++        .map(([key, field]) => [key, field.unwrap().optional()])));
++}
++exports.InitializationOptionsSchema = withoutDefaults(exports.ConfigSchema).extend({
++    shfmt: withoutDefaults(exports.ShfmtConfigSchema).optional(),
+ });
+ function getConfigFromEnvironmentVariables() {
+     const rawConfig = {

@@ -2,6 +2,8 @@
 !Dockerfile
 !package.json
 !bun.lock
+!patches/
+!patches/*.patch
 !tsconfig.json
 !.oxfmtrc.json
 !.devcontainer/

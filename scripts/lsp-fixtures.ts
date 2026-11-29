@@ -24,6 +24,15 @@ export function prepareLanguageProbes(root: string): LspProbe[] {
       expected: /fi|parse|syntax|end/i,
     },
     {
+      command: 'bash-language-server',
+      args: ['start'],
+      languageId: 'shellscript',
+      file: 'shellcheck.sh',
+      bad: '#!/bin/bash\necho $1\n',
+      good: '#!/bin/bash\necho "$1"\n',
+      expected: /double quote to prevent globbing and word splitting/i,
+    },
+    {
       command: 'docker-langserver',
       args: ['--stdio'],
       languageId: 'dockerfile',

@@ -215,9 +215,8 @@ describe('环境边界', () => {
     expect(dockerfile).toContain('apt-get purge -y git-lfs shfmt')
     expect(dockerfile).toContain('GOTOOLCHAIN=local')
     expect(dockerfile).toMatch(/go install -trimpath mvdan\.cc\/sh\/v3\/cmd\/shfmt@v\d+\.\d+\.\d+/)
-    expect(dockerfile).toMatch(
-      /go install -trimpath github\.com\/git-lfs\/git-lfs\/v3@v\d+\.\d+\.\d+/,
-    )
+    expect(dockerfile).toMatch(/-require=github\.com\/git-lfs\/git-lfs\/v3@v\d+\.\d+\.\d+/)
+    expect(dockerfile).toContain('go install -mod=mod -trimpath github.com/git-lfs/git-lfs/v3')
     expect(dockerfile).toContain('git-lfs install --system --skip-repo')
   })
 

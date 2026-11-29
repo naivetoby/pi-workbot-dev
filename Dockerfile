@@ -49,27 +49,31 @@ COPY --chmod=755 scripts/jdtls.sh /usr/local/bin/jdtls
 RUN python3 -m venv /opt/workbot-dev/python-tools \
     && /opt/workbot-dev/python-tools/bin/pip install --no-cache-dir --only-binary=:all: \
     ruff==0.17.6 cmake-language-server==0.1.11 pygls==1.3.1
-# Go 工具使用镜像工具链编译，统一更新内嵌标准库
-RUN --mount=type=cache,target=/tmp/gopath --mount=type=cache,target=/tmp/go-build \
+# Git LFS 3.8.1 仍固定受 CVE-2026-116591 影响的压缩库，在独立构建模块中选择修复版本。
+RUN --mount=type=cache,target=/tmp/gopath --mount=type=cache,target=/tmp/go-build --mount=type=tmpfs,target=/tmp/lfs-build \
     export GOBIN=/usr/local/bin GOPATH=/tmp/gopath GOCACHE=/tmp/go-build GOTOOLCHAIN=local \
     && go install golang.org/x/tools/gopls@v0.24.0 \
     && go install -trimpath mvdan.cc/sh/v3/cmd/shfmt@v3.14.1 \
-    && go install -trimpath github.com/git-lfs/git-lfs/v3@v3.8.1 \
+    && cd /tmp/lfs-build \
+    && go mod init workbot.invalid/git-lfs-build \
+    && go mod edit -require=github.com/git-lfs/git-lfs/v3@v3.8.1 -require=github.com/klauspost/compress@v1.20.5 \
+    && go install -mod=mod -trimpath github.com/git-lfs/git-lfs/v3 \
     && install -Dm644 /tmp/gopath/pkg/mod/mvdan.cc/sh/v3@v3.14.1/LICENSE /usr/share/doc/shfmt/LICENSE \
     && install -Dm644 /tmp/gopath/pkg/mod/github.com/git-lfs/git-lfs/v3@v3.8.1/LICENSE.md /usr/share/doc/git-lfs/LICENSE.md \
     && git-lfs install --system --skip-repo
 
 WORKDIR /opt/workbot-dev
 COPY package.json bun.lock ./
+COPY patches/ ./patches/
 RUN --mount=type=cache,target=/tmp/bun-cache \
-    BUN_INSTALL_CACHE_DIR=/tmp/bun-cache bun install --frozen-lockfile --production --ignore-scripts \
-    && ln -s /opt/workbot-dev/node_modules/typescript-compiler/bin/tsc /opt/workbot-dev/bin/tsc
+    BUN_INSTALL_CACHE_DIR=/tmp/bun-cache bun install --frozen-lockfile --production --ignore-scripts
 ENV HOME=/home/vscode SHELL=/bin/bash
 ENV PATH="/opt/workbot-dev/bin:/opt/workbot-dev/node_modules/.bin:/opt/workbot-dev/python-tools/bin:${PATH}"
 
 FROM tools AS verification
 WORKDIR /tmp/workbot-dev-check
 COPY package.json bun.lock ./
+COPY patches/ ./patches/
 RUN --mount=type=cache,target=/tmp/bun-cache \
     BUN_INSTALL_CACHE_DIR=/tmp/bun-cache bun install --frozen-lockfile --ignore-scripts
 COPY . .
