@@ -29,7 +29,7 @@ Dev Containers Base + 官方 Features
 - 基于 Ubuntu 26.04 LTS（Resolute Raccoon），发布平台为 `linux/amd64`。这是容器用户空间版本；运行时内核由 Docker 宿主机提供。
 - 默认用户为 `vscode`，HOME 为 `/home/vscode`，工作目录为 `/workspace`，默认 Shell 为 Bash。
 - Node.js、Python 分别使用 24、3.12 版本线。镜像的 `tsc`、底座类型检查和 TypeScript / Svelte 语言服务统一使用 TypeScript 6.0.3。
-- Java 默认使用 JDK 21，JDT LS 使用独立的 JDK 25，Java 环境由 SDKMAN 管理。
+- Java 和 Maven 默认使用 Temurin JDK 25，也可切换到预装的 JDK 21。在 SDKMAN 环境中，用 `ls "$SDKMAN_DIR/candidates/java"` 查看版本标识，再用 `sdk use java <21.x-tem 版本标识>` 切换。切换仅对当前 shell 生效；JDT LS 始终使用 JDK 25。
 
 ## 验证
 

@@ -85,7 +85,9 @@ async function verify(): Promise<void> {
   assert.match(versions.node!, /^v24\./)
   assert.equal(versions.npm, '11.21.3')
   assert.equal(versions.tsc, 'Version 6.0.3', '镜像的 tsc 应使用 TypeScript 6.0.3')
-  assert.match(versions.javac!, /^javac 21\./)
+  assert.match(versions.java!, /^openjdk 25(?:[.\s]|$)/m)
+  assert.match(versions.javac!, /^javac 25(?:[.\s]|$)/m)
+  assert.match(versions.mvn!, /Java version: 25(?:[.,\s]|$)/)
   const goVersion = execFileSync('go', ['env', 'GOVERSION'], {
     encoding: 'utf8',
     timeout: 5000,

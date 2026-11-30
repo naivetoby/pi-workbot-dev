@@ -12,8 +12,8 @@
       "installTools": false
     },
     "ghcr.io/devcontainers/features/java:1": {
-      "version": "21",
-      "additionalVersions": "25",
+      "version": "25",
+      "additionalVersions": "21",
       "jdkDistro": "tem",
       "installMaven": true
     },

@@ -98,8 +98,8 @@ describe('环境边界', () => {
       )
     }
     expect(config.features['ghcr.io/devcontainers/features/java:1']).toMatchObject({
-      version: '21',
-      additionalVersions: '25',
+      version: '25',
+      additionalVersions: '21',
       installMaven: true,
     })
     expect(config.features['ghcr.io/devcontainers/features/python:1']).toMatchObject({
