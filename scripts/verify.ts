@@ -47,6 +47,7 @@ async function verify(): Promise<void> {
   for (const [command, args] of [
     ['bun', ['--version']],
     ['node', ['--version']],
+    ['npm', ['--version']],
     ['python3', ['--version']],
     ['java', ['--version']],
     ['javac', ['-version']],
@@ -82,6 +83,7 @@ async function verify(): Promise<void> {
     versions[command] = (result.stdout + result.stderr).trim()
   }
   assert.match(versions.node!, /^v24\./)
+  assert.equal(versions.npm, '11.21.3')
   assert.equal(versions.tsc, 'Version 6.0.3', '镜像的 tsc 应使用 TypeScript 6.0.3')
   assert.match(versions.javac!, /^javac 21\./)
   const goVersion = execFileSync('go', ['env', 'GOVERSION'], {

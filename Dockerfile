@@ -26,6 +26,10 @@ RUN mkdir -p /opt/workbot-dev/jdtls \
 FROM ${BASE_IMAGE} AS tools
 USER root
 ENV TZ=Asia/Shanghai
+# 替换 Node 自带的 npm，避免在其他全局前缀另装一份后仍保留旧的内嵌依赖。
+RUN --mount=type=cache,target=/root/.npm \
+    npm install --global --prefix "$(node -p 'require("node:path").resolve(process.execPath, "../..")')" \
+    --ignore-scripts --no-audit --no-fund npm@11.21.3
 RUN --mount=type=bind,from=downloads,source=/packages,target=/tmp/packages \
     apt-get update \
     && apt-get purge -y git-lfs shfmt \
